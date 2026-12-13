@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Film, Heart, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { romanticMusic } from '../audio/romanticMusic';
 import { BIRTHDAY_CONFIG } from '../config/birthdayConfig';
 
@@ -14,6 +15,7 @@ interface BurstPiece {
   y: number;
   rotate: number;
   color: string;
+  delay: number;
   kind: 'petal' | 'heart' | 'confetti';
 }
 
@@ -47,19 +49,20 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
     if (showRealVideo || stage !== 'whole' || litCount >= CANDLE_POSITIONS.length) return;
     const timer = window.setTimeout(
       () => setLitCount((prev) => prev + 1),
-      litCount === 0 ? 500 : 400
+      litCount === 0 ? 450 : 350
     );
     return () => clearTimeout(timer);
   }, [showRealVideo, litCount, stage]);
 
   const burstPieces = useMemo<BurstPiece[]>(() => {
     const colors = ['#E8A89A', '#F6B8D0', '#FFE6B3', '#D93B62', '#FAF4F8'];
-    return Array.from({ length: 40 }, (_, i) => ({
+    return Array.from({ length: 16 }, (_, i) => ({
       id: i,
-      x: ((i % 11) - 5) * 42 + ((i % 3) - 1) * 10,
-      y: 230 + (i % 5) * 24,
+      x: ((i % 9) - 4) * 40 + ((i % 3) - 1) * 8,
+      y: 200 + (i % 4) * 28,
       rotate: (i * 53) % 360,
       color: colors[i % colors.length],
+      delay: (i % 5) * 0.08,
       kind: i % 5 === 0 ? 'heart' : i % 2 === 0 ? 'petal' : 'confetti',
     }));
   }, []);
@@ -69,7 +72,7 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
     setLitCount(CANDLE_POSITIONS.length);
     setStage('cutting');
     romanticMusic.playChime('cake');
-    window.setTimeout(() => setStage('sliced'), 1000);
+    window.setTimeout(() => setStage('sliced'), 950);
   };
 
   const handleSelectVideo = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -89,22 +92,22 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,214,158,0.2)_0%,rgba(232,168,154,0.12)_45%,transparent_72%)] blur-2xl sm:h-[560px] sm:w-[560px]"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,214,158,0.18)_0%,rgba(232,168,154,0.1)_44%,transparent_72%)] sm:h-[520px] sm:w-[520px]"
       />
 
       <div className="relative z-20 mx-auto flex w-full max-w-3xl flex-col items-center">
         <motion.p
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-3 text-xs font-medium tracking-[0.25em] text-[#E8A89A] uppercase sm:text-sm"
+          className="mb-2.5 text-xs font-medium tracking-[0.25em] text-[#E8A89A] uppercase sm:text-sm"
         >
           Step 5 · The Cake Moment
         </motion.p>
 
         <motion.h2
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.1 }}
+          transition={{ duration: 0.65, delay: 0.08 }}
           className="font-editorial mb-3 text-3xl font-semibold text-[#FAF4F8] sm:text-5xl"
         >
           {showRealVideo
@@ -124,57 +127,48 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
 
         {/* Complete Real Cake Video OR Real Bakery Cake Photography */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
+          initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="relative mb-7 w-full max-w-[600px]"
         >
-          {/* Celebration Petals, Hearts & Confetti on Cut */}
-          <AnimatePresence>
-            {isSliced && !showRealVideo && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 z-30"
-              >
-                {burstPieces.map((piece) => (
-                  <motion.div
-                    key={piece.id}
-                    initial={{ x: piece.x * 0.4, y: -30, scale: 0.5, opacity: 0, rotate: 0 }}
-                    animate={{
-                      x: piece.x,
-                      y: piece.y,
-                      scale: [0.6, 1.08, 0.85],
-                      opacity: [0, 0.95, 0],
-                      rotate: piece.rotate + 220,
-                    }}
-                    transition={{
-                      duration: 2.4,
-                      delay: (piece.id % 6) * 0.08,
-                      ease: 'easeOut',
-                    }}
-                    style={{ position: 'absolute' }}
-                  >
-                    {piece.kind === 'heart' ? (
-                      <Heart
-                        className="h-3.5 w-3.5"
-                        style={{ fill: piece.color, color: piece.color }}
-                      />
-                    ) : piece.kind === 'petal' ? (
-                      <div
-                        className="h-3.5 w-2.5 rounded-tl-full rounded-br-full"
-                        style={{ backgroundColor: piece.color }}
-                      />
-                    ) : (
-                      <div
-                        className="h-2.5 w-1.5 rounded-xs"
-                        style={{ backgroundColor: piece.color }}
-                      />
-                    )}
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </AnimatePresence>
+          {/* Celebration Petals, Hearts & Confetti on Cut (Pure CSS GPU) */}
+          {isSliced && !showRealVideo && (
+            <div aria-hidden="true" className="pointer-events-none absolute top-0 left-1/2 z-30">
+              {burstPieces.map((piece) => (
+                <div
+                  key={piece.id}
+                  style={
+                    {
+                      position: 'absolute',
+                      animationDelay: `${piece.delay}s`,
+                      '--bx': `${piece.x}px`,
+                      '--by': `${piece.y}px`,
+                      '--brot': `${piece.rotate + 220}deg`,
+                    } as CSSProperties
+                  }
+                  className="animate-cake-burst"
+                >
+                  {piece.kind === 'heart' ? (
+                    <Heart
+                      className="h-3.5 w-3.5"
+                      style={{ fill: piece.color, color: piece.color }}
+                    />
+                  ) : piece.kind === 'petal' ? (
+                    <div
+                      className="h-3.5 w-2.5 rounded-tl-full rounded-br-full"
+                      style={{ backgroundColor: piece.color }}
+                    />
+                  ) : (
+                    <div
+                      className="h-2.5 w-1.5 rounded-xs"
+                      style={{ backgroundColor: piece.color }}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Animated Metallic Knife Sweep During Photo Cut */}
           <AnimatePresence>
@@ -188,7 +182,7 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
                   rotate: [-24, -12, -6],
                   opacity: [0, 1, 0],
                 }}
-                transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
                 className="pointer-events-none absolute top-1/4 left-1/2 z-30 -translate-x-1/2"
               >
                 <svg width="160" height="52" viewBox="0 0 160 52" fill="none">
@@ -215,17 +209,18 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
             )}
           </AnimatePresence>
 
-          <div className="glass-panel relative overflow-hidden rounded-2xl border border-[#E8A89A]/45 bg-[#090612] p-2 shadow-[0_28px_80px_rgba(0,0,0,0.72)] sm:p-3">
+          <div className="glass-panel relative overflow-hidden rounded-2xl border border-[#E8A89A]/45 bg-[#090612] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.68)] sm:p-3">
             {showRealVideo ? (
-              <div className="relative flex max-h-[62dvh] w-full items-center justify-center overflow-hidden rounded-xl bg-black">
+              <div className="relative flex max-h-[60dvh] w-full items-center justify-center overflow-hidden rounded-xl bg-black">
                 <video
                   key={activeVideoSrc}
                   src={activeVideoSrc}
                   controls
                   autoPlay
                   playsInline
+                  preload="metadata"
                   onError={() => setVideoError(true)}
-                  className="max-h-[60dvh] w-full object-contain"
+                  className="max-h-[58dvh] w-full object-contain"
                 />
               </div>
             ) : (
@@ -244,15 +239,17 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
                     {!isSliced ? (
                       <motion.div
                         key="whole-cake-photo"
-                        initial={{ opacity: 0, scale: 1.04 }}
-                        animate={{ opacity: 1, scale: stage === 'cutting' ? 1.04 : 1 }}
-                        exit={{ opacity: 0, scale: 1.05 }}
-                        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                        initial={{ opacity: 0, scale: 1.03 }}
+                        animate={{ opacity: 1, scale: stage === 'cutting' ? 1.03 : 1 }}
+                        exit={{ opacity: 0, scale: 1.04 }}
+                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                         className="relative h-full w-full"
                       >
                         <img
                           src={BIRTHDAY_CONFIG.images.cakeWhole}
                           alt="Artisanal luxury two-tier buttercream birthday cake with roses and lit candles"
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           onError={() => setImgError(true)}
                           className="h-full w-full object-cover object-center"
@@ -267,14 +264,9 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
                               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
                             >
                               {!isLit ? (
-                                <div className="h-5 w-4 rounded-full backdrop-brightness-[0.3]" />
+                                <div className="h-4 w-4 rounded-full bg-[#070A19]/45" />
                               ) : (
-                                <motion.div
-                                  initial={{ opacity: 0, scale: 0.4 }}
-                                  animate={{ opacity: 1, scale: 1 }}
-                                  transition={{ duration: 0.35 }}
-                                  className="animate-candle-flame h-10 w-10 rounded-full bg-[radial-gradient(circle,rgba(255,232,168,0.85)_0%,rgba(255,180,82,0.4)_45%,transparent_72%)] blur-[3px]"
-                                />
+                                <div className="animate-candle-flame h-9 w-9 rounded-full bg-[radial-gradient(circle,rgba(255,232,168,0.85)_0%,rgba(255,180,82,0.35)_45%,transparent_72%)]" />
                               )}
                             </div>
                           );
@@ -283,14 +275,16 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
                     ) : (
                       <motion.div
                         key="sliced-cake-photo"
-                        initial={{ opacity: 0, scale: 1.06 }}
+                        initial={{ opacity: 0, scale: 1.04 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                         className="relative h-full w-full"
                       >
                         <img
                           src={BIRTHDAY_CONFIG.images.cakeSlice}
                           alt="Freshly cut slice of luxury berry buttercream birthday cake on porcelain plate"
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           onError={() => setImgError(true)}
                           className="h-full w-full object-cover object-center"
@@ -320,13 +314,13 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
         />
 
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center justify-center gap-3.5">
+        <div className="flex w-full flex-wrap items-center justify-center gap-3">
           {!showRealVideo && !isSliced && (
             <button
               type="button"
               onClick={handleCutCake}
               disabled={stage === 'cutting'}
-              className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-3 rounded-full border border-[#F6B8D0]/70 bg-gradient-to-r from-[#5E245E] via-[#8F356E] to-[#5E245E] px-8 py-4 text-sm font-semibold tracking-[0.18em] whitespace-nowrap text-[#FAF4F8] uppercase shadow-[0_14px_42px_rgba(143,53,110,0.48)] transition-all hover:border-[#F6B8D0] hover:brightness-110 active:scale-[0.98] disabled:opacity-75 focus-visible:ring-2 focus-visible:ring-[#F6B8D0] focus-visible:outline-none"
+              className="inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#F6B8D0]/70 bg-gradient-to-r from-[#5E245E] via-[#8F356E] to-[#5E245E] px-6 py-3.5 text-xs font-semibold tracking-[0.15em] whitespace-nowrap text-[#FAF4F8] uppercase shadow-[0_12px_36px_rgba(143,53,110,0.45)] transition-all hover:border-[#F6B8D0] hover:brightness-110 active:scale-[0.98] disabled:opacity-75 focus-visible:ring-2 focus-visible:ring-[#F6B8D0] focus-visible:outline-none sm:px-8 sm:text-sm sm:tracking-[0.18em]"
             >
               <Sparkles className="h-4 w-4 text-[#F6B8D0]" aria-hidden="true" />
               <span>{stage === 'cutting' ? 'Cutting With Love...' : 'CUT THE CAKE'}</span>
@@ -348,7 +342,7 @@ export function CakeCuttingScene({ onNext }: CakeCuttingSceneProps) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               onClick={onNext}
-              className="inline-flex min-h-[54px] cursor-pointer items-center justify-center gap-3 rounded-full border border-[#E8A89A] bg-gradient-to-r from-[#E8A89A] via-[#F6B8D0] to-[#E8A89A] px-8 py-4 text-sm font-semibold tracking-[0.18em] whitespace-nowrap text-[#190A2E] uppercase shadow-[0_14px_45px_rgba(246,184,208,0.42)] transition-transform hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#FAF4F8] focus-visible:outline-none"
+              className="inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#E8A89A] bg-gradient-to-r from-[#E8A89A] via-[#F6B8D0] to-[#E8A89A] px-6 py-3.5 text-xs font-semibold tracking-[0.15em] whitespace-nowrap text-[#190A2E] uppercase shadow-[0_12px_36px_rgba(246,184,208,0.4)] transition-transform hover:scale-[1.02] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#FAF4F8] focus-visible:outline-none sm:px-8 sm:text-sm sm:tracking-[0.18em]"
             >
               <span>Continue to Surprise</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

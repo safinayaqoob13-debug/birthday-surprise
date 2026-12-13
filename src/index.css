@@ -31,44 +31,172 @@
   }
 }
 
+/* ============================================================================
+   GPU-COMPOSITED KEYFRAMES (transform & opacity only for 60fps mobile)
+   ============================================================================ */
+
 @keyframes candleFlicker {
   0%, 100% {
-    transform: scale(1) rotate(-1deg);
-    opacity: 0.95;
+    transform: translate3d(0, 0, 0) scale(1) rotate(-1deg);
+    opacity: 0.94;
   }
   25% {
-    transform: scale(1.06, 0.96) rotate(2deg);
+    transform: translate3d(0, 0, 0) scale(1.06, 0.96) rotate(2deg);
     opacity: 1;
   }
   50% {
-    transform: scale(0.95, 1.08) rotate(-2deg);
+    transform: translate3d(0, 0, 0) scale(0.95, 1.07) rotate(-2deg);
     opacity: 0.88;
   }
   75% {
-    transform: scale(1.04, 1.02) rotate(1deg);
+    transform: translate3d(0, 0, 0) scale(1.04, 1.02) rotate(1deg);
     opacity: 1;
   }
 }
 
 @keyframes softGlowPulse {
   0%, 100% {
-    opacity: 0.48;
-    transform: scale(1);
+    opacity: 0.5;
+    transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    opacity: 0.88;
-    transform: scale(1.1);
+    opacity: 0.86;
+    transform: translate3d(0, 0, 0) scale(1.08);
   }
 }
 
 @keyframes starTwinkle {
   0%, 100% {
-    opacity: 0.25;
-    transform: scale(0.85);
+    opacity: 0.22;
+    transform: translate3d(0, 0, 0) scale(0.82);
   }
   50% {
     opacity: 0.95;
-    transform: scale(1.2);
+    transform: translate3d(0, 0, 0) scale(1.18);
+  }
+}
+
+@keyframes glitterTwinkle {
+  0%, 100% {
+    opacity: 0.14;
+    transform: translate3d(0, 0, 0) scale(0.68);
+  }
+  50% {
+    opacity: 0.98;
+    transform: translate3d(0, -8px, 0) scale(1.24);
+  }
+}
+
+@keyframes fairyTwinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translate3d(0, 0, 0) scale(0.88);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(0, 0, 0) scale(1.14);
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(var(--sway, 20px), 50vh, 0) rotate(180deg);
+    opacity: 0.78;
+  }
+  88% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 20px) * -0.45), 110vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes heartRise {
+  0% {
+    transform: translate3d(0, 108vh, 0) scale(0.8);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.72;
+  }
+  52% {
+    transform: translate3d(var(--sway, 14px), 46vh, 0) scale(1.04);
+    opacity: 0.68;
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 14px) * -0.5), -14vh, 0) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes balloonFloat {
+  0% {
+    transform: translate3d(0, 114vh, 0) scale(var(--bscale, 0.9));
+  }
+  50% {
+    transform: translate3d(var(--sway, 14px), 44vh, 0) scale(var(--bscale, 0.9));
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 14px) * -0.5), -26vh, 0) scale(var(--bscale, 0.9));
+  }
+}
+
+@keyframes ringSparkleOrbit {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.2);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(var(--tx, 80px), var(--ty, -80px), 0) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes ringGlint {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translate3d(0, 0, 0) scale(0.78) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(0, 0, 0) scale(1.22) rotate(22deg);
+  }
+}
+
+@keyframes cakeBurst {
+  0% {
+    transform: translate3d(calc(var(--bx, 0px) * 0.35), -24px, 0) scale(0.55) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--bx, 0px), var(--by, 220px), 0) scale(0.85) rotate(var(--brot, 220deg));
+    opacity: 0;
+  }
+}
+
+@keyframes sealPulse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(1.06);
   }
 }
 
@@ -86,19 +214,10 @@
     transform: scale(1) translate3d(0, 0, 0);
   }
   50% {
-    transform: scale(1.07) translate3d(-1%, -0.8%, 0);
+    transform: scale(1.05) translate3d(-0.8%, -0.6%, 0);
   }
   100% {
     transform: scale(1) translate3d(0, 0, 0);
-  }
-}
-
-@keyframes giftSpinFloat {
-  0%, 100% {
-    transform: rotateY(-12deg) rotateX(6deg) translateY(0px);
-  }
-  50% {
-    transform: rotateY(14deg) rotateX(10deg) translateY(-10px);
   }
 }
 
@@ -108,19 +227,68 @@
 }
 
 .animate-glow-pulse {
-  animation: softGlowPulse 3.6s ease-in-out infinite;
+  animation: softGlowPulse 3.8s ease-in-out infinite;
 }
 
 .animate-star-twinkle {
-  animation: starTwinkle 3s ease-in-out infinite;
+  animation: starTwinkle 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
+.animate-glitter-twinkle {
+  animation: glitterTwinkle 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-fairy-twinkle {
+  animation: fairyTwinkle 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-petal-fall {
+  animation: petalFall linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-heart-rise {
+  animation: heartRise ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-balloon-float {
+  animation: balloonFloat linear infinite;
+  will-change: transform;
+}
+
+.animate-ring-sparkle {
+  animation: ringSparkleOrbit 2.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ring-glint {
+  animation: ringGlint 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-cake-burst {
+  animation: cakeBurst 2.2s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+.animate-seal-pulse {
+  animation: sealPulse 2.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Disable Ken Burns on mobile to save GPU texture bandwidth; keep smooth on tablet+ */
 .animate-ken-burns {
-  animation: kenBurnsSlow 24s ease-in-out infinite;
+  animation: none;
 }
 
-.animate-gift-float {
-  animation: giftSpinFloat 6.5s ease-in-out infinite;
+@media (min-width: 768px) {
+  .animate-ken-burns {
+    animation: kenBurnsSlow 26s ease-in-out infinite;
+  }
 }
 
 .text-rosegold-shimmer {
@@ -136,26 +304,44 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmerSweep 7.5s linear infinite;
+  animation: shimmerSweep 8s linear infinite;
 }
 
+/* Lightweight glass surface on mobile (avoids heavy backdrop-filter blur over images) */
 .glass-panel {
-  background: rgba(24, 13, 46, 0.58);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(232, 168, 154, 0.24);
+  background: rgba(21, 11, 42, 0.84);
+  border: 1px solid rgba(232, 168, 154, 0.25);
 }
 
-.preserve-3d {
-  transform-style: preserve-3d;
+@media (min-width: 768px) {
+  .glass-panel {
+    background: rgba(24, 13, 46, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+/* Pause all CSS animations automatically when browser tab is backgrounded */
+.app-tab-hidden *,
+.app-tab-hidden *::before,
+.app-tab-hidden *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-candle-flame,
   .animate-glow-pulse,
   .animate-star-twinkle,
+  .animate-glitter-twinkle,
+  .animate-fairy-twinkle,
+  .animate-petal-fall,
+  .animate-heart-rise,
+  .animate-balloon-float,
+  .animate-ring-sparkle,
+  .animate-ring-glint,
+  .animate-cake-burst,
+  .animate-seal-pulse,
   .animate-ken-burns,
-  .animate-gift-float,
   .text-rosegold-shimmer {
     animation: none !important;
   }

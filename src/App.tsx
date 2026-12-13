@@ -1,6 +1,6 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ChevronLeft, Pause, Play, Volume2, VolumeX } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { romanticMusic } from './audio/romanticMusic';
 import { CakeCuttingScene } from './components/CakeCuttingScene';
 import { GlitterCountdownScene } from './components/GlitterCountdownScene';
@@ -43,23 +43,33 @@ export default function App() {
   const [scene, setScene] = useState<SceneId>('countdown');
   const [highestUnlocked, setHighestUnlocked] = useState<number>(0);
   const [musicOn, setMusicOn] = useState<boolean>(false);
+  const [tabHidden, setTabHidden] = useState<boolean>(() =>
+    typeof document !== 'undefined' ? document.visibilityState === 'hidden' : false
+  );
+  const transitionLockRef = useRef(false);
 
   const currentIndex = SCENES.findIndex((s) => s.id === scene);
 
-  const goToScene = (target: SceneId) => {
+  const goToScene = useCallback((target: SceneId) => {
+    if (transitionLockRef.current) return;
+    transitionLockRef.current = true;
     const idx = SCENES.findIndex((s) => s.id === target);
     setScene(target);
     setHighestUnlocked((prev) => Math.max(prev, idx));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.setTimeout(() => {
+      transitionLockRef.current = false;
+    }, 320);
+  }, []);
 
-  const handleOpenLetterFromBirthday = async () => {
+  const handleOpenLetterFromBirthday = useCallback(async () => {
+    if (transitionLockRef.current) return;
     if (!musicOn) {
       const started = await romanticMusic.start();
       if (started) setMusicOn(true);
     }
     goToScene('letter');
-  };
+  }, [musicOn, goToScene]);
 
   const handleToggleMusic = async () => {
     const playing = await romanticMusic.toggle();
@@ -67,14 +77,24 @@ export default function App() {
   };
 
   const handleBack = () => {
-    if (currentIndex > 1) {
-      setScene(SCENES[currentIndex - 1].id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (currentIndex > 1 && !transitionLockRef.current) {
+      goToScene(SCENES[currentIndex - 1].id);
     }
   };
 
+  // Pause CSS animations & preload Page 2 couple photo lightly right when countdown starts
   useEffect(() => {
+    const preload = new Image();
+    preload.decoding = 'async';
+    preload.src = BIRTHDAY_CONFIG.images.openingCouple;
+
+    const onVisibilityChange = () => {
+      setTabHidden(document.visibilityState === 'hidden');
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       romanticMusic.pause();
     };
   }, []);
@@ -88,23 +108,27 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#070A19] text-[#FAF4F8]">
-        {/* Persistent Romantic Animated Background */}
+      <div
+        className={`relative min-h-[100dvh] w-full overflow-x-hidden bg-[#070A19] text-[#FAF4F8] ${
+          tabHidden ? 'app-tab-hidden' : ''
+        }`}
+      >
+        {/* Persistent Romantic Animated Background (paused on Countdown & Good Night) */}
         {scene !== 'countdown' && scene !== 'goodnight' && (
           <RomanticAtmosphere intensity={atmosphereIntensity} />
         )}
 
         {/* Compact Top Bar HUD */}
-        <header className="fixed top-0 right-0 left-0 z-40 flex h-14 items-center justify-between gap-4 px-4 sm:px-8">
+        <header className="fixed top-0 right-0 left-0 z-40 flex h-14 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-8">
           {currentIndex <= 1 ? (
-            <div aria-hidden="true" className="w-11" />
+            <div aria-hidden="true" className="w-11 shrink-0" />
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={handleBack}
                 aria-label="Go to previous step"
-                className="glass-panel inline-flex h-10 min-w-[44px] cursor-pointer items-center justify-center gap-1 rounded-full border border-[#E8A89A]/30 px-3 text-xs font-medium text-[#FAF4F8] transition-colors hover:border-[#F6B8D0] hover:bg-[#2F1954]/80 focus-visible:ring-2 focus-visible:ring-[#F6B8D0] focus-visible:outline-none"
+                className="glass-panel inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center gap-1 rounded-full border border-[#E8A89A]/30 px-3 text-xs font-medium text-[#FAF4F8] transition-colors hover:border-[#F6B8D0] hover:bg-[#2F1954]/80 focus-visible:ring-2 focus-visible:ring-[#F6B8D0] focus-visible:outline-none"
               >
                 <ChevronLeft className="h-4 w-4 text-[#F6B8D0]" aria-hidden="true" />
                 <span className="hidden sm:inline">Back</span>
@@ -146,7 +170,7 @@ export default function App() {
 
           {/* Compact Mobile Step Counter */}
           {scene !== 'countdown' && (
-            <div className="flex items-center gap-1.5 text-xs font-medium tracking-[0.18em] text-[#E8A89A] uppercase lg:hidden">
+            <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium tracking-[0.18em] text-[#E8A89A] uppercase lg:hidden">
               <span className="tabular-nums">0{currentIndex + 1}</span>
               <span aria-hidden="true">/</span>
               <span className="tabular-nums">0{SCENES.length}</span>
@@ -160,7 +184,7 @@ export default function App() {
               onClick={handleToggleMusic}
               aria-label={musicOn ? 'Pause music' : 'Play music'}
               aria-pressed={musicOn}
-              className="glass-panel inline-flex h-10 min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E8A89A]/45 px-3.5 text-xs font-medium tracking-wider whitespace-nowrap text-[#FAF4F8] transition-colors hover:border-[#F6B8D0] hover:bg-[#2F1954]/80 focus-visible:ring-2 focus-visible:ring-[#F6B8D0] focus-visible:outline-none"
+              className="glass-panel inline-flex h-11 min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#E8A89A]/45 px-3 text-xs font-medium tracking-wider whitespace-nowrap text-[#FAF4F8] transition-colors hover:border-[#F6B8D0] hover:bg-[#2F1954]/80 focus-visible:ring-2 focus-visible:ring-[#F6B8D0] focus-visible:outline-none sm:px-3.5"
             >
               {musicOn ? (
                 <>
@@ -177,11 +201,11 @@ export default function App() {
               )}
             </button>
           ) : (
-            <div aria-hidden="true" className="w-11" />
+            <div aria-hidden="true" className="w-11 shrink-0" />
           )}
         </header>
 
-        {/* Exact 7-Step Sequence: Countdown -> Happy Birthday -> Letter -> Memories -> Cake -> Ring -> Celebration */}
+        {/* Exact 8-Step Sequence: Countdown -> Happy Birthday -> Letter -> Memories -> Cake -> Ring -> Celebration -> Good Night */}
         <main className="relative z-10 w-full">
           <AnimatePresence mode="wait">
             {scene === 'countdown' && (
@@ -190,7 +214,7 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.45 }}
+                transition={{ duration: 0.35 }}
               >
                 <GlitterCountdownScene onComplete={() => goToScene('birthday')} />
               </motion.div>
@@ -201,8 +225,8 @@ export default function App() {
                 key="step-birthday"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               >
                 <HappyBirthdayScene onNext={handleOpenLetterFromBirthday} />
               </motion.div>
@@ -211,10 +235,10 @@ export default function App() {
             {scene === 'letter' && (
               <motion.div
                 key="step-letter"
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               >
                 <WishLetterScene onNext={() => goToScene('memories')} />
               </motion.div>
@@ -223,10 +247,10 @@ export default function App() {
             {scene === 'memories' && (
               <motion.div
                 key="step-memories"
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               >
                 <MemoryGalleryScene onNext={() => goToScene('cake')} />
               </motion.div>
@@ -235,10 +259,10 @@ export default function App() {
             {scene === 'cake' && (
               <motion.div
                 key="step-cake"
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               >
                 <CakeCuttingScene onNext={() => goToScene('ring')} />
               </motion.div>
@@ -247,10 +271,10 @@ export default function App() {
             {scene === 'ring' && (
               <motion.div
                 key="step-ring"
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               >
                 <SingleRingSurpriseScene onNext={() => goToScene('celebration')} />
               </motion.div>
@@ -262,7 +286,7 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
               >
                 <GrandCelebrationScene onNext={() => goToScene('goodnight')} />
               </motion.div>
@@ -274,7 +298,7 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
               >
                 <GoodNightScene onReplay={() => goToScene('countdown')} />
               </motion.div>
