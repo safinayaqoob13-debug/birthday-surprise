@@ -1,0 +1,6 @@
+{
+  "name": "Happy Birthday, My Love",
+  "description": "An interactive, cinematic romantic birthday celebration featuring a love letter, memory gallery, birthday cake cutting, fireworks celebration, and diamond ring surprise.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
